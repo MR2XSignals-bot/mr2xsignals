@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MR2XSignals AUTO</title>
+
+<style>
+body {
+    background:#000;
+    color:#fff;
+    font-family:Arial;
+    text-align:center;
+}
+
+.container {
+    max-width:420px;
+    margin:auto;
+    padding:20px;
+}
+
+.box {
+    background:#111;
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+    border:1px solid gold;
+}
+
+button {
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:none;
+    border-radius:8px;
+    background:gold;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.strong {color:lime;}
+.wait {color:orange;}
+.risky {color:red;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 style="color:gold;">MR2XSignals AUTO 🤖</h2>
+
+<div class="box">
+<button onclick="startAuto()">Start Auto Signals</button>
+<button onclick="stopAuto()">Stop</button>
+</div>
+
+<div class="box">
+<h3>📊 AI Pattern</h3>
+<p id="pattern">Waiting...</p>
+</div>
+
+<div class="box">
+<h3>🎯 Live Signal</h3>
+<p id="signal">No signal yet</p>
+</div>
+
+<div class="box">
+<h3>📜 History</h3>
+<p id="history"></p>
+</div>
+
+</div>
+
+<script>
+let history = [];
+let results = [];
+let interval;
+
+function analyze(){
+    let low = results.filter(x=>x<1.5).length;
+    let high = results.filter(x=>x>=10).length;
+
+    if(low>=3) return "STRONG 💥";
+    if(high>=2) return "WAIT ⚠️";
+    return "NORMAL";
+}
+
+function generateAuto(){
+    let value = (Math.random()*10).toFixed(2);
+    results.unshift(parseFloat(value));
+    results = results.slice(0,10);
+
+    let pattern = analyze();
+    document.getElementById("pattern").innerText = pattern;
+
+    let now = new Date();
+    let d = Math.floor(Math.random()*10);
+
+    let m = now.getMinutes() + d*2;
+    let h = now.getHours();
+
+    while(m>=60){
+        m-=60;
+        h++;
+    }
+
+    let entry = ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')};
+    let target = ${10+d*2}× - ${20+d*3}×;
+
+    let strengthClass = "risky";
+    if(pattern.includes("STRONG")) strengthClass = "strong";
+    if(pattern.includes("WAIT")) strengthClass = "wait";
+
+    let signal = <span class='${strengthClass}'>⏰ ${entry} | 🎯 ${target} | ${pattern}</span>;
+
+    document.getElementById("signal").innerHTML = signal;
+
+    history.unshift(signal);
+    history = history.slice(0,10);
+
+    document.getElementById("history").innerHTML = history.join("<br><br>");
+}
+
+function startAuto(){
+    interval = setInterval(generateAuto, 6000);
+}
+
+function stopAuto(){
+    clearInterval(interval);
+}
+</script>
+
+</body>
+</html>
